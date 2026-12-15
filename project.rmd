@@ -1,0 +1,43 @@
+---
+title: "Study of anorexia treatment and its effects on weight gain"
+author: "Griffin DesRoches"
+date: "17 December 2026"
+output: pdf_document
+fontsize: 12pt
+geometry: margin=1in
+header-includes:
+  - \usepackage{setspace}
+  - \doublespacing
+---
+
+Professor Abhisek Saha  
+STAT 416 - Mathematical Foundations of Statistics and Data Science
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(MASS)
+data(anorexia)
+```
+
+In this study, we evaluate whether patients undergoing treatment for Anorexia Nervosa experienced significant weight gain from their treatment. We use the anorexia dataset from the MASS package in R, this dataset was published by Hand et al. (1993). The data was collected from a clinical study of 72 young female anorexia patients. All of the parenthesized portions in the forthcoming text represent the ways certain features in the dataset are encoded in the data table. There were three treatments prescribed to those in the study: a control group receiving standard care (Cont), Cognitive Behavioral Therapy (CBT), or Family Treatment (FT). Each patient's body weight (in pounds) was measured at two points in time: once prior to the start of the study (Prewt) and once again after the treatment period concluded (Postwt). Specifically, we aim to study the mean of differences in weight with CBT, and then contexualize our discovery in the con. For the purposes of this study, we assume the 29 patients with the CBT treatment are independent from one another (i.e., one patient's weight change does not influence another's). We know the Prewt and Postwt variables are not independent, since the weight before has an effect on the weight after. We account for this by creating a data column, $\Delta$Weight, defined for each patient by
+$$
+\Delta\mathrm{Weight}_i = \mathrm{Postwt}_i - \mathrm{Prewt}_i.
+$$
+A positive value of $\Delta$Weight means the patient gained weight over the study period, and a negative value means the patient lost weight.
+
+For each treatment group, let $\mu_\Delta$ denote the population mean of $\Delta$Weight. Our primary hypotheses for a given treatment are
+\begin{align*}
+H_0&: \mu_\Delta = 0 \\
+H_A&: \mu_\Delta \neq 0.
+\end{align*}
+That is, under the null there is no average weight change from Prewt to Postwt, and under the alternative the mean weight change is not zero, given a patient revieving CBT treatment.
+
+For the paired $t$ procedures we use below, we also assume that $\Delta$Weight is approximately normally distributed within each treatment group. The sample size in CBT is 29: slightly below 30, so the usual large-sample justification for normality is not fully available; nonetheless, we proceed under this approximate normality assumption.
+
+# Descriptive Summary of the Data
+
+```{r create-delta}
+anorexia$DeltaWeight <- anorexia$Postwt - anorexia$Prewt
+head(anorexia)
+```
+
