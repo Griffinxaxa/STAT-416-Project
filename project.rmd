@@ -4,17 +4,24 @@ author: "Griffin DesRoches"
 date: "17 December 2026"
 output: pdf_document
 fontsize: 12pt
-geometry: margin=1in
+geometry: margin=0.6in
 header-includes:
   - \usepackage{setspace}
   - \doublespacing
+  - \usepackage{etoolbox}
+  - \usepackage{fancyvrb}
+  - \AtBeginEnvironment{Shaded}{\singlespacing}
+  - \AtEndEnvironment{Shaded}{\doublespacing}
+  - \AtBeginEnvironment{verbatim}{\singlespacing}
+  - \AtEndEnvironment{verbatim}{\doublespacing}
+  - \fvset{fontsize=\footnotesize}
 ---
 
 Professor Abhisek Saha  
 STAT 416 - Mathematical Foundations of Statistics and Data Science
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE)
+knitr::opts_chunk$set(echo = TRUE, collapse = TRUE, comment = NA)
 library(MASS)
 data(anorexia)
 ```
@@ -38,6 +45,22 @@ For the paired $t$ procedures we use below, we also assume that $\Delta$Weight i
 
 ```{r create-delta}
 anorexia$DeltaWeight <- anorexia$Postwt - anorexia$Prewt
-head(anorexia)
+cbt <- subset(anorexia, Treat == "CBT")
+head(cbt)
 ```
+
+```{r cbt-summary}
+c(n = nrow(cbt),
+  mean_delta = mean(cbt$DeltaWeight),
+  sd_delta = sd(cbt$DeltaWeight))
+```
+
+# Paired $t$-Test for CBT
+
+```{r cbt-paired-ttest}
+cbt_test <- t.test(cbt$Postwt, cbt$Prewt, paired = TRUE)
+cbt_test
+```
+
+Among the $n = 29$ CBT patients, the sample mean of $\Delta$Weight is about `r round(mean(cbt$DeltaWeight), 2)` pounds (SD `r round(sd(cbt$DeltaWeight), 2)`). The paired $t$-test gives $t = `r round(unname(cbt_test$statistic), 2)`$ on $28$ degrees of freedom, with $p = `r round(cbt_test$p.value, 4)`$. The $95\%$ CI for the mean weight change is about $[`r round(cbt_test$conf.int[1], 2)`, `r round(cbt_test$conf.int[2], 2)`]$ pounds. Since $p < 0.05$ and the interval does not contain $0$, we reject $H_0$ and conclude that CBT patients had a statistically significant average weight gain.
 
